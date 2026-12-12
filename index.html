@@ -265,11 +265,11 @@
             text-overflow: ellipsis;
         }
 
-        th:nth-child(1), td:nth-child(1) { width: 12%; text-align: center; }
-        th:nth-child(2), td:nth-child(2) { width: 16%; text-align: center; }
-        th:nth-child(3), td:nth-child(3) { width: 12%;  text-align: center; }
-        th:nth-child(4), td:nth-child(4) { width: 35%; }
-        th:nth-child(5), td:nth-child(5) { width: 18%; font-variant-numeric: tabular-nums;}
+        th:nth-child(1), td:nth-child(1) { width: 12%; }
+        th:nth-child(2), td:nth-child(2) { width: 16%; }
+        th:nth-child(3), td:nth-child(3) { width: 9%; text-align: center; }
+        th:nth-child(4), td:nth-child(4) { width: 37%; }
+        th:nth-child(5), td:nth-child(5) { width: 16%; font-variant-numeric: tabular-nums; }
         th:nth-child(6), td:nth-child(6) { width: 10%; text-align: center; }
 
         .delete-btn {
@@ -480,8 +480,8 @@
                         <th>Tipo</th>
                         <th>Cat.</th>
                         <th>Descrizione</th>
-                        <th>€</th>
-                        <th>❌</th>
+                        <th>Importo</th>
+                        <th>Azioni</th>
                     </tr>
                 </thead>
                 <tbody id="tabella"></tbody>
@@ -566,13 +566,13 @@
         };
 
         const coloriCategorie = {
-            spesa: "#203d70",
-            bollette: "#cc7d75",
-            casa: "#89b8c5",
-            cibofuori: "#806491",
-            divertimento: "#b8b894",
-            carburante: "#4d6961",
-            altro: "#dec5b5"
+            spesa: "#0d9488",
+            bollette: "#2563eb",
+            casa: "#7c3aed",
+            cibofuori: "#ea580c",
+            divertimento: "#db2777",
+            carburante: "#eab308",
+            altro: "#64748b"
         };
 
         let grafico = null;
@@ -623,15 +623,7 @@
             localStorage.setItem("dataInizio_v2", dataInizio);
         }
 
-        function unisciSenzaDuplicati(remoti = [], locali = []) {
-            const mappa = new Map();
-            [...remoti, ...locali].forEach(item => {
-                if (item && item.id) mappa.set(item.id, item);
-            });
-            return Array.from(mappa.values());
-        }
-
-       async function salvaDati() {
+        async function salvaDati() {
             salvaLocale();
             aggiornaTutto();
 
@@ -685,68 +677,6 @@
                         movimenti = Array.isArray(dati.movimenti) ? dati.movimenti : [];
                         periodi = Array.isArray(dati.periodi) ? dati.periodi : [];
                         dataInizio = dati.dataInizio || new Date().toISOString().split("T")[0];
-                        salvaLocale();
-                        aggiornaTutto();
-                    },
-                    errore => console.error("Errore sincronizzazione:", errore)
-                );
-
-                aggiornaTutto();
-            } catch (errore) {
-                console.error("Errore collegamento Firestore:", errore);
-                aggiornaTutto();
-            }
-        }
-
-            try {
-                const documento = await getDoc(documentoCondiviso);
-
-                if (documento.exists()) {
-                    const dati = documento.data();
-                    const movimentiRemoti = dati.movimenti || [];
-                    const periodiRemoti = dati.periodi || [];
-
-                    const movimentiUniti = unisciSenzaDuplicati(movimentiRemoti, movimenti);
-                    const periodiUniti = unisciSenzaDuplicati(periodiRemoti, periodi);
-
-                    const ciSonoNovitaLocali =
-                        movimentiUniti.length > movimentiRemoti.length ||
-                        periodiUniti.length > periodiRemoti.length;
-
-                    movimenti = movimentiUniti;
-                    periodi = periodiUniti;
-                    dataInizio = dati.dataInizio || dataInizio;
-                    salvaLocale();
-
-                    if (ciSonoNovitaLocali) {
-                        await setDoc(documentoCondiviso, {
-                            movimenti,
-                            periodi,
-                            dataInizio,
-                            aggiornamento: new Date().toISOString()
-                        });
-                    }
-                } else {
-                    await setDoc(documentoCondiviso, {
-                        movimenti,
-                        periodi,
-                        dataInizio,
-                        aggiornamento: new Date().toISOString()
-                    });
-                }
-
-                sincronizzazioneAttiva = true;
-
-                if (annullaAscolto) annullaAscolto();
-
-                annullaAscolto = onSnapshot(
-                    documentoCondiviso,
-                    snapshot => {
-                        if (!snapshot.exists()) return;
-                        const dati = snapshot.data();
-                        movimenti = dati.movimenti || [];
-                        periodi = dati.periodi || [];
-                        dataInizio = dati.dataInizio || dataInizio;
                         salvaLocale();
                         aggiornaTutto();
                     },
@@ -1050,6 +980,7 @@
             dataInizio = new Date().toISOString().split("T")[0];
 
             await salvaDati();
+            alert("Periodo archiviato correttamente! È iniziato un nuovo periodo.");
         }
 
         function esportaPeriodoCSV(periodo) {
