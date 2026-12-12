@@ -631,7 +631,7 @@
             return Array.from(mappa.values());
         }
 
-        async function salvaDati() {
+       async function salvaDati() {
             salvaLocale();
             aggiornaTutto();
 
@@ -654,6 +654,49 @@
 
         async function avviaSincronizzazione() {
             if (!db || !documentoCondiviso) return;
+
+            try {
+                const documento = await getDoc(documentoCondiviso);
+
+                if (documento.exists()) {
+                    const dati = documento.data();
+                    movimenti = Array.isArray(dati.movimenti) ? dati.movimenti : [];
+                    periodi = Array.isArray(dati.periodi) ? dati.periodi : [];
+                    dataInizio = dati.dataInizio || new Date().toISOString().split("T")[0];
+                    salvaLocale();
+                } else {
+                    await setDoc(documentoCondiviso, {
+                        movimenti,
+                        periodi,
+                        dataInizio,
+                        aggiornamento: new Date().toISOString()
+                    });
+                }
+
+                sincronizzazioneAttiva = true;
+
+                if (annullaAscolto) annullaAscolto();
+
+                annullaAscolto = onSnapshot(
+                    documentoCondiviso,
+                    snapshot => {
+                        if (!snapshot.exists()) return;
+                        const dati = snapshot.data();
+                        movimenti = Array.isArray(dati.movimenti) ? dati.movimenti : [];
+                        periodi = Array.isArray(dati.periodi) ? dati.periodi : [];
+                        dataInizio = dati.dataInizio || new Date().toISOString().split("T")[0];
+                        salvaLocale();
+                        aggiornaTutto();
+                    },
+                    errore => console.error("Errore sincronizzazione:", errore)
+                );
+
+                aggiornaTutto();
+            } catch (errore) {
+                console.error("Errore collegamento Firestore:", errore);
+                aggiornaTutto();
+            }
+        }
 
             try {
                 const documento = await getDoc(documentoCondiviso);
@@ -1007,7 +1050,6 @@
             dataInizio = new Date().toISOString().split("T")[0];
 
             await salvaDati();
-            alert("Periodo archiviato correttamente! È iniziato un nuovo periodo.");
         }
 
         function esportaPeriodoCSV(periodo) {
