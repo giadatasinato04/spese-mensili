@@ -176,6 +176,12 @@
             border: 1px solid var(--border);
         }
 
+        .period-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .analytics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -495,7 +501,10 @@
                     Quando desiderate iniziare un nuovo periodo, archiviate quello corrente.
                     Tutti i movimenti precedenti resteranno consultabili e scaricabili in CSV.
                 </p>
-                <button class="btn-new" onclick="chiudiPeriodo()">Chiudi periodo e ricomincia</button>
+                <div class="period-actions">
+                    <button class="btn-new" onclick="chiudiPeriodo()">Chiudi periodo e ricomincia</button>
+                    <button class="btn-export" onclick="svuotaMovimentiCorrenti()">Svuota solo lista attuale</button>
+                </div>
             </div>
 
             <div class="panel" style="margin-bottom:0;">
@@ -952,6 +961,20 @@
             }
         }
 
+        async function svuotaMovimentiCorrenti() {
+            if (movimenti.length === 0) {
+                alert("La lista dei movimenti attuali è già vuota.");
+                return;
+            }
+            if (!confirm("Vuoi eliminare tutti i movimenti attualmente in lista e azzerare saldo, grafico e totali? (L'archivio periodi resterà invariato)")) {
+                return;
+            }
+
+            movimenti = [];
+            dataInizio = new Date().toISOString().split("T")[0];
+            await salvaDati();
+        }
+
         async function chiudiPeriodo() {
             if (movimenti.length === 0) {
                 alert("Non ci sono movimenti da archiviare.");
@@ -1079,6 +1102,7 @@
         window.aggiungiMovimento = aggiungiMovimento;
         window.aggiornaTutto = aggiornaTutto;
         window.esportaCSV = esportaCSV;
+        window.svuotaMovimentiCorrenti = svuotaMovimentiCorrenti;
         window.chiudiPeriodo = chiudiPeriodo;
         window.visualizzaPeriodo = visualizzaPeriodo;
         window.scaricaPeriodo = scaricaPeriodo;
